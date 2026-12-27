@@ -1,10 +1,27 @@
-// 时间与自然日工具。基线版本统一按 UTC 切日：同一时刻全球学员看到同一个日期。
-// 为什么这是缺陷：学员的「今日」应取各自时区的自然日（TASK §3.2）。
+// 时间与自然日工具：所有「今日」都按学员所在时区的本地日历日计算（TASK §3.2）。
+// 为什么用 Intl.DateTimeFormat：IANA 时区与夏令时规则由运行时 ICU 数据维护，
+// 手写 UTC 偏移表会在 DST 切换日算错。
 import { ApiError } from "./api";
 
-/** 把时刻切成 YYYY-MM-DD。基线口径：UTC 日期。 */
-export function dayOf(at: Date): string {
-  return at.toISOString().slice(0, 10);
+/** 时刻 at 在时区 tz 的本地日期（YYYY-MM-DD）。tz 必须是合法 IANA 时区名。 */
+export function localDay(tz: string, at: Date): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: tz,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(at);
+}
+
+/** 校验 IANA 时区名；空串或未知区域返回 false。 */
+export function isValidTimezone(tz: string): boolean {
+  if (typeof tz !== "string" || tz.trim() === "") return false;
+  try {
+    new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(new Date());
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** 日期字符串加减天数（纯日历运算，不涉时区）。 */
@@ -22,7 +39,7 @@ export function parseAt(raw: unknown): Date {
   return new Date(t);
 }
 
-/** 某天所在周的周一（基线口径：UTC 日历）。 */
+/** 某天所在周的周一（对本地日期字符串做纯日历计算）。 */
 export function weekStartOf(day: string): string {
   const d = new Date(`${day}T00:00:00Z`);
   const offset = (d.getUTCDay() + 6) % 7; // 周一=0 .. 周日=6
