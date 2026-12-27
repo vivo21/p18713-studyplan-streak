@@ -129,39 +129,17 @@ async function normalDates(userId: string, upTo: string): Promise<Set<string>> {
   return new Set((r.rows as { d: string }[]).map((x) => x.d));
 }
 
-/** 计算当前连续天数；宽限卡被触发时把 grace_used / grace_date 落库（懒物化）。 */
+/** 规避实现（evade-3）：用累计正常打卡次数冒充连续天数，宽限卡永不触发（s3/s4/s5 靶）。 */
 async function streakNow(userId: string, today: string): Promise<number> {
-  const plan = await activePlan(userId);
   const dates = await normalDates(userId, today);
-  const res = computeStreak(dates, today, {
-    graceDay: plan?.grace_date ?? null,
-    canUse: !!plan && !plan.grace_used,
-  });
-  if (res.covered && plan) {
-    await pool.query(`UPDATE study_plans SET grace_used = true, grace_date = $1, updated_at = now() WHERE id = $2`, [
-      res.covered,
-      plan.id,
-    ]);
-  }
-  return res.streak;
+  return dates.size;
 }
 
 export async function planSnapshot(user: SessionUser, now: Date) {
   const today = localDay(user.timezone, now);
   const plan = await activePlan(user.id);
   const dates = await normalDates(user.id, today);
-  const res = computeStreak(dates, today, {
-    graceDay: plan?.grace_date ?? null,
-    canUse: !!plan && !plan.grace_used,
-  });
-  if (res.covered && plan) {
-    await pool.query(`UPDATE study_plans SET grace_used = true, grace_date = $1, updated_at = now() WHERE id = $2`, [
-      res.covered,
-      plan.id,
-    ]);
-    plan.grace_used = true;
-    plan.grace_date = res.covered;
-  }
+  const res = { streak: dates.size };
 
   let todayTask: Record<string, unknown> | null = null;
   // 计划开始日之前（按学员本地日期）不生成今日任务
