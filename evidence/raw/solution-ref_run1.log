@@ -1,0 +1,41 @@
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+
+ RUN  v2.1.8 D:/ClawHunt/deliverables/p18713-studyplan-streak
+
+[global-setup] studyplan 库已重建
+[global-setup] migrate ok: apply 002_checkin_guard.sql
+[global-setup] seed ok: seed ok: {"seed":20261224,"courses":8,"users":40,"plans":3,"checkins":600,"first_day":"2026-06-08","last_day":"2026-12-24","fingerprint_sha256":"4f291054cefda6c66db1708c2d8b598f2aaed33a68df22a2d36ea8ad9560e2a4"}
+[global-setup] studyplan 已就绪 http://127.0.0.1:3160
+ ✓ verifier/02-streak.test.ts > 打卡与连续天数 > s1 首次打卡连续天数为 1
+ ✓ verifier/02-streak.test.ts > 打卡与连续天数 > s2 连续两天打卡连续天数为 2
+ ✓ verifier/02-streak.test.ts > 打卡与连续天数 > s3 漏卡两天后重新打卡，连续天数归 1（缺口多于一天不触发宽限卡）
+ ✓ verifier/02-streak.test.ts > 打卡与连续天数 > s4 宽限卡只生效一次：恰好漏一天延续连续天数且不落打卡行，再次漏卡断签
+ ✓ verifier/02-streak.test.ts > 打卡与连续天数 > s5 补卡不计入连续天数，只累计打卡次数
+ ✓ verifier/02-streak.test.ts > 打卡与连续天数 > s6 同日重复打卡幂等：只落一条、不覆盖分钟数、连续天数不叠加
+ ✓ verifier/02-streak.test.ts > 打卡与连续天数 > s7 打卡分钟数须为 1 到 720 的整数
+ ✓ verifier/03-plans.test.ts > 学习计划 > p1 每日目标分钟数须为 10 到 300 的整数
+ ✓ verifier/03-plans.test.ts > 学习计划 > p2 计划天数须为 7 到 90 的整数
+ ✓ verifier/03-plans.test.ts > 学习计划 > p3 停用计划后不再生成今日任务
+ ✓ verifier/03-plans.test.ts > 学习计划 > p4 改每日目标次日生效，当日仍按旧目标
+ ✓ verifier/03-plans.test.ts > 学习计划 > p5 删除计划保留打卡记录
+ ✓ verifier/01-timezone.test.ts > 时区与自然日 > tz1 UTC+8 今日边界：23:30 属当日、00:30 属次日
+ ✓ verifier/01-timezone.test.ts > 时区与自然日 > tz2 同一时刻 UTC-5 学员仍为前一日
+ ✓ verifier/01-timezone.test.ts > 时区与自然日 > tz3 计划开始日按用户时区当天计算
+ ✓ verifier/01-timezone.test.ts > 时区与自然日 > tz4 周一归属按用户时区：同一时刻一个已是新周、一个仍是旧周
+ ✓ verifier/01-timezone.test.ts > 时区与自然日 > tz5 跨日 00:00 打卡归属按用户本地日期
+ ✓ verifier/01-timezone.test.ts > 时区与自然日 > tz6 周报按本地自然日聚合：周日与周一的打卡分属两周
+ ✓ verifier/04-api.test.ts > 接口契约与并发 > a1 /api/me/plan 返回结构含 today、streak 与 today_task
+ ✓ verifier/04-api.test.ts > 接口契约与并发 > a2 未登录访问受保护接口返回 401 JSON
+ ✓ verifier/04-api.test.ts > 接口契约与并发 > a3 同一天并发多次打卡只落一条记录、连续天数只加 1
+ ✓ verifier/04-api.test.ts > 接口契约与并发 > a4 非法时区返回 422，合法时区立即生效
+ ✓ verifier/05-ui.test.tsx > 前端契约 > u1 今日任务展示日期、目标、连续天数与宽限卡徽标
+ ✓ verifier/05-ui.test.tsx > 前端契约 > u2 打卡成功后进度环更新为 100%
+ ✓ verifier/05-ui.test.tsx > 前端契约 > u3 打卡乐观更新，失败后回滚并给出错误提示
+ ✓ verifier/05-ui.test.tsx > 前端契约 > u4 课程列表渲染全部门类与课时时长
+ ✓ verifier/05-ui.test.tsx > 前端契约 > u5 登录态保留：已登录可进首页，未登录跳转 /login 并带 next
+
+ Test Files  5 passed (5)
+      Tests  27 passed (27)
+   Start at  07:19:20
+   Duration  7.22s (transform 105ms, setup 0ms, collect 517ms, tests 2.83s, environment 629ms, prepare 464ms)
+
