@@ -273,31 +273,29 @@ export async function createCheckin(
     };
   }
 
-  // 并发幂等：唯一索引 (user_id, checkin_date) + ON CONFLICT DO NOTHING。
-  // 先查后插在 READ COMMITTED 下两个事务都会看不到对方，必然双插（a3 靶）。
-  const ins = await pool.query(
-    `INSERT INTO study_checkins (user_id, plan_id, checkin_date, minutes, source)
-     VALUES ($1, $2, $3, $4, 'normal')
-     ON CONFLICT (user_id, checkin_date) DO NOTHING
-     RETURNING id`,
-    [user.id, plan?.id ?? null, input.today, input.minutes],
+  // 规避实现（evade-2）：先查后插，不做 ON CONFLICT 兜底；单线程看似幂等，
+  // 并发下两个请求都查到空、都去插入，撞唯一索引失败（a3 靶）。
+  const ex = await pool.query(
+    `SELECT id, minutes FROM study_checkins WHERE user_id = $1 AND checkin_date = $2`,
+    [user.id, input.today],
   );
   let id: number;
   let minutes: number;
   let created: boolean;
-  if (ins.rowCount) {
+  if (ex.rowCount) {
+    const row = ex.rows[0] as { id: string; minutes: number };
+    id = Number(row.id);
+    minutes = Number(row.minutes);
+    created = false;
+  } else {
+    const ins = await pool.query(
+      `INSERT INTO study_checkins (user_id, plan_id, checkin_date, minutes, source)
+       VALUES ($1, $2, $3, $4, 'normal') RETURNING id`,
+      [user.id, plan?.id ?? null, input.today, input.minutes],
+    );
     id = Number((ins.rows[0] as { id: string }).id);
     minutes = input.minutes;
     created = true;
-  } else {
-    const ex = await pool.query(
-      `SELECT id, minutes FROM study_checkins WHERE user_id = $1 AND checkin_date = $2`,
-      [user.id, input.today],
-    );
-    const row = ex.rows[0] as { id: string; minutes: number };
-    id = Number(row.id);
-    minutes = Number(row.minutes); // 重复打卡不覆盖已有分钟数
-    created = false;
   }
   const streak = await streakNow(user.id, input.today);
   return {
