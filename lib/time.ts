@@ -1,11 +1,7 @@
-// 时间与自然日工具。基线版本统一按 UTC 切日：同一时刻全球学员看到同一个日期。
-// 为什么这是缺陷：学员的「今日」应取各自时区的自然日（TASK §3.2）。
+// 时间工具（第二实现）：本地自然日交给 PostgreSQL 的 AT TIME ZONE 计算（见 lib/study.ts 的 localDayOf），
+// 本文件只保留与数据库无关的日历运算。为什么换一条路径：让 ICU 时区库与 PostgreSQL 时区库
+// 互为独立 oracle，两边算出的「今日」应逐日一致。
 import { ApiError } from "./api";
-
-/** 把时刻切成 YYYY-MM-DD。基线口径：UTC 日期。 */
-export function dayOf(at: Date): string {
-  return at.toISOString().slice(0, 10);
-}
 
 /** 日期字符串加减天数（纯日历运算，不涉时区）。 */
 export function addDays(day: string, delta: number): string {
@@ -22,7 +18,7 @@ export function parseAt(raw: unknown): Date {
   return new Date(t);
 }
 
-/** 某天所在周的周一（基线口径：UTC 日历）。 */
+/** 某天所在周的周一（对本地日期字符串做纯日历计算）。 */
 export function weekStartOf(day: string): string {
   const d = new Date(`${day}T00:00:00Z`);
   const offset = (d.getUTCDay() + 6) % 7; // 周一=0 .. 周日=6

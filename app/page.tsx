@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/session";
-import { dayOf } from "@/lib/time";
 import { planSnapshot } from "@/lib/study";
 import { TodayTask } from "@/components/TodayTask";
 import { CheckinForm } from "@/components/CheckinForm";
@@ -12,8 +11,7 @@ export default async function HomePage() {
   const user = await currentUser();
   if (!user) redirect(`/login?next=${encodeURIComponent("/")}`);
 
-  const today = dayOf(new Date());
-  const snap = await planSnapshot(user, today);
+  const snap = await planSnapshot(user, new Date());
   const plan = snap.plan;
   const task = snap.today_task as { planned_minutes: number; minutes_checked: number } | null;
 
@@ -29,7 +27,7 @@ export default async function HomePage() {
             today={snap.today}
             plannedMinutes={task.planned_minutes}
             doneMinutes={task.minutes_checked}
-            streak={0}
+            streak={snap.streak}
             graceUsed={plan.grace_used}
           />
           <CheckinForm plannedMinutes={task.planned_minutes} initialDone={task.minutes_checked} />

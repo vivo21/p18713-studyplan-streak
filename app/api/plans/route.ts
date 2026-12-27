@@ -1,8 +1,8 @@
 import { currentUser } from "@/lib/session";
 import { fail, ok, readJson, toResponse } from "@/lib/api";
 import { parse, planCreateSchema } from "@/lib/validation";
-import { parseAt, dayOf } from "@/lib/time";
-import { createPlan } from "@/lib/study";
+import { parseAt } from "@/lib/time";
+import { createPlan, localDayOf } from "@/lib/study";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +15,7 @@ export async function POST(req: Request) {
     const plan = await createPlan(user, {
       daily_minutes: body.daily_minutes,
       plan_days: body.plan_days,
-      start_date: dayOf(at), // 基线：按 UTC 日期当计划开始日
+      start_date: await localDayOf(user.timezone, at),
     });
     return ok(plan, 201);
   } catch (e) {

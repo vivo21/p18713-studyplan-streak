@@ -1,8 +1,8 @@
 import { currentUser } from "@/lib/session";
 import { fail, ok, readJson, toResponse } from "@/lib/api";
 import { parse, planPatchSchema } from "@/lib/validation";
-import { parseAt, dayOf } from "@/lib/time";
-import { deletePlan, updatePlan } from "@/lib/study";
+import { parseAt } from "@/lib/time";
+import { deletePlan, localDayOf, updatePlan } from "@/lib/study";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +13,8 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
     const { id } = await ctx.params;
     const body = parse(planPatchSchema, await readJson(req));
     const at = parseAt(body.at);
-    const plan = await updatePlan(user, id, { active: body.active, daily_minutes: body.daily_minutes }, dayOf(at));
+    const today = await localDayOf(user.timezone, at);
+    const plan = await updatePlan(user, id, { active: body.active, daily_minutes: body.daily_minutes }, today);
     if (!plan) return fail(404, "NOT_FOUND", "计划不存在");
     return ok(plan);
   } catch (e) {
