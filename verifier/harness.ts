@@ -9,7 +9,7 @@ import pg from "pg";
 
 const { Pool } = pg;
 
-export const PORT = Number(process.env.STUDYPLAN_PORT ?? 8160);
+export const PORT = Number(process.env.STUDYPLAN_PORT ?? 3160);
 export const BASE = `http://127.0.0.1:${PORT}`;
 export const ROOT = process.cwd();
 

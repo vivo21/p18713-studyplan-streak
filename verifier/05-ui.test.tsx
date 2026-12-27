@@ -7,7 +7,7 @@ import { TodayTask } from "@/components/TodayTask";
 import { CheckinForm } from "@/components/CheckinForm";
 import { CourseList } from "@/components/CourseList";
 
-const BASE = `http://127.0.0.1:${process.env.STUDYPLAN_PORT ?? 8160}`;
+const BASE = `http://127.0.0.1:${process.env.STUDYPLAN_PORT ?? 3160}`;
 
 afterEach(() => {
   cleanup();

@@ -1,0 +1,1 @@
+seed ok: {"seed":20261224,"courses":8,"users":40,"plans":3,"checkins":600,"first_day":"2026-06-08","last_day":"2026-12-24","fingerprint_sha256":"4f291054cefda6c66db1708c2d8b598f2aaed33a68df22a2d36ea8ad9560e2a4"}

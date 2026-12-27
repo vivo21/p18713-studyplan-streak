@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 一键判分（TASK.md §6）：装依赖 → 构建 Next 站点 → global-setup 重建库/迁移/灌数/拉起服务 → 27 例。
-# 前置：本机 PostgreSQL 17 在 127.0.0.1:5433（postgres/clawhunt123），判分端口 8160 空闲。
+# 前置：本机 PostgreSQL 17 在 127.0.0.1:5433（postgres/clawhunt123），判分端口 3160 空闲。
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

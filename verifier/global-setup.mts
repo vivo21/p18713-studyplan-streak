@@ -7,7 +7,7 @@ import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 
 const ROOT = process.cwd();
 const PG = { host: "127.0.0.1", port: 5433, user: "postgres", password: "clawhunt123" };
-const PORT = Number(process.env.STUDYPLAN_PORT ?? 8160);
+const PORT = Number(process.env.STUDYPLAN_PORT ?? 3160);
 const DB = "studyplan";
 
 function portInUse(port: number): Promise<boolean> {
@@ -50,7 +50,7 @@ async function waitForHttp(url: string, ms = 30000): Promise<void> {
 
 export default async function setup(): Promise<() => Promise<void>> {
   if (await portInUse(PORT)) {
-    throw new Error(`端口 ${PORT} 已被占用：判分固定端口（8160）必须先释放`);
+    throw new Error(`端口 ${PORT} 已被占用：判分固定端口（3160）必须先释放`);
   }
 
   const pg = (await import("pg")).default;
