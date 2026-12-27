@@ -1,0 +1,524 @@
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+
+ RUN  v2.1.8 D:/ClawHunt/deliverables/_p18713-clone-check
+
+[global-setup] studyplan 库已重建
+[global-setup] migrate ok: apply 001_init.sql
+[global-setup] seed ok: seed ok: {"seed":20261224,"courses":8,"users":40,"plans":3,"checkins":600,"first_day":"2026-06-08","last_day":"2026-12-24","fingerprint_sha256":"4f291054cefda6c66db1708c2d8b598f2aaed33a68df22a2d36ea8ad9560e2a4"}
+[global-setup] studyplan 已就绪 http://127.0.0.1:3160
+ ❯ verifier/02-streak.test.ts (7 tests | 7 failed) 772ms
+   × 打卡与连续天数 > s1 首次打卡连续天数为 1 111ms
+     → expected undefined to be 1 // Object.is equality
+   × 打卡与连续天数 > s2 连续两天打卡连续天数为 2 49ms
+     → expected undefined to be 2 // Object.is equality
+   × 打卡与连续天数 > s3 漏卡两天后重新打卡，连续天数归 1（缺口多于一天不触发宽限卡） 43ms
+     → expected undefined to be 1 // Object.is equality
+   × 打卡与连续天数 > s4 宽限卡只生效一次：恰好漏一天延续连续天数且不落打卡行，再次漏卡断签 30ms
+     → expected undefined to be 4 // Object.is equality
+   × 打卡与连续天数 > s5 补卡不计入连续天数，只累计打卡次数 37ms
+     → expected undefined to be 1 // Object.is equality
+   × 打卡与连续天数 > s6 同日重复打卡幂等：只落一条、不覆盖分钟数、连续天数不叠加 25ms
+     → {"id":615,"checkin_date":"2026-12-01","minutes":99,"created":true}: expected 201 to be 200 // Object.is equality
+   × 打卡与连续天数 > s7 打卡分钟数须为 1 到 720 的整数 15ms
+     → minutes=0 应 422：{"id":616,"checkin_date":"2026-12-01","minutes":0,"created":true}: expected 201 to be 422 // Object.is equality
+ ❯ verifier/03-plans.test.ts (5 tests | 4 failed) 645ms
+   × 学习计划 > p2 计划天数须为 7 到 90 的整数 32ms
+     → plan_days=6 应 422：{"id":"pl_my6h89rr2jd5","user_id":"tu_0003","daily_minutes":30,"daily_minutes_today":30,"plan_days":6,"start_date":"2026-12-01","active":true,"grace_used":false,"pending_minutes":null,"pending_effective_date":null}: expected 201 to be 422 // Object.is equality
+   × 学习计划 > p3 停用计划后不再生成今日任务 43ms
+     → expected { date: '2026-12-01', …(3) } to be null
+   × 学习计划 > p4 改每日目标次日生效，当日仍按旧目标 30ms
+     → expected 45 to be 30 // Object.is equality
+   × 学习计划 > p5 删除计划保留打卡记录 28ms
+     → expected [] to have a length of 2 but got +0
+ ❯ verifier/01-timezone.test.ts (6 tests | 6 failed) 544ms
+   × 时区与自然日 > tz1 UTC+8 今日边界：23:30 属当日、00:30 属次日 91ms
+     → expected '2026-12-27' to be '2026-12-28' // Object.is equality
+   × 时区与自然日 > tz2 同一时刻 UTC-5 学员仍为前一日 28ms
+     → {"today":"2026-12-28","plan":null,"today_task":null,"total_checkins":0}: expected '2026-12-28' to be '2026-12-27' // Object.is equality
+   × 时区与自然日 > tz3 计划开始日按用户时区当天计算 15ms
+     → expected '2026-12-27' to be '2026-12-28' // Object.is equality
+   × 时区与自然日 > tz4 周一归属按用户时区：同一时刻一个已是新周、一个仍是旧周 20ms
+     → expected '2026-12-21' to be '2026-12-28' // Object.is equality
+   × 时区与自然日 > tz5 跨日 00:00 打卡归属按用户本地日期 20ms
+     → expected '2026-12-27' to be '2026-12-28' // Object.is equality
+   × 时区与自然日 > tz6 周报按本地自然日聚合：周日与周一的打卡分属两周 24ms
+     → expected '2026-12-21' to be '2026-12-28' // Object.is equality
+ ❯ verifier/04-api.test.ts (4 tests | 3 failed) 727ms
+   × 接口契约与并发 > a1 /api/me/plan 返回结构含 today、streak 与 today_task 106ms
+     → expected 'undefined' to be 'number' // Object.is equality
+   × 接口契约与并发 > a3 同一天并发多次打卡只落一条记录、连续天数只加 1 205ms
+     → expected [ 201, 201, 201, 201, 201, 201 ] to have a length of 1 but got 6
+   × 接口契约与并发 > a4 非法时区返回 422，合法时区立即生效 41ms
+     → timezone="Mars/Olympus" 应 422：{"timezone":"Mars/Olympus"}: expected 200 to be 422 // Object.is equality
+ ❯ verifier/05-ui.test.tsx (5 tests | 2 failed) 1171ms
+   × 前端契约 > u2 打卡成功后进度环更新为 100% 1025ms
+     → expected '0' to be '100' // Object.is equality
+
+Ignored nodes: comments, script, style
+<html>
+  <head />
+  <body>
+    <div>
+      <form
+        data-testid="checkin-form"
+      >
+        <div
+          data-done="0"
+          data-percent="0"
+          data-testid="progress-ring"
+        >
+          已完成 
+          0
+           / 
+          30
+           分钟
+        </div>
+        <button
+          data-testid="checkin-button"
+          type="submit"
+        >
+          完成今日打卡
+        </button>
+      </form>
+    </div>
+  </body>
+</html>
+   × 前端契约 > u3 打卡乐观更新，失败后回滚并给出错误提示 7ms
+     → expected '16' to be '100' // Object.is equality
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 22 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  verifier/01-timezone.test.ts > 时区与自然日 > tz1 UTC+8 今日边界：23:30 属当日、00:30 属次日
+AssertionError: expected '2026-12-27' to be '2026-12-28' // Object.is equality
+
+Expected: "2026-12-28"
+Received: "2026-12-27"
+
+ ❯ verifier/01-timezone.test.ts:26:32
+     24|     expect(r2.status, errBody(r2)).toBe(200);
+     25|     // 上海 2026-12-28 00:30（同一 UTC 日，本地已跨日）
+     26|     expect(field(r2, "today")).toBe("2026-12-28");
+       |                                ^
+     27|   });
+     28| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/22]⎯
+
+ FAIL  verifier/01-timezone.test.ts > 时区与自然日 > tz2 同一时刻 UTC-5 学员仍为前一日
+AssertionError: {"today":"2026-12-28","plan":null,"today_task":null,"total_checkins":0}: expected '2026-12-28' to be '2026-12-27' // Object.is equality
+
+Expected: "2026-12-27"
+Received: "2026-12-28"
+
+ ❯ verifier/01-timezone.test.ts:36:47
+     34|     const rNy = await api("GET", `/api/me/plan?${qs({ at })}`, { cooki…
+     35|     expect(field(rSh, "today"), errBody(rSh)).toBe("2026-12-28");
+     36|     expect(field(rNy, "today"), errBody(rNy)).toBe("2026-12-27");
+       |                                               ^
+     37|   });
+     38| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/22]⎯
+
+ FAIL  verifier/01-timezone.test.ts > 时区与自然日 > tz3 计划开始日按用户时区当天计算
+AssertionError: expected '2026-12-27' to be '2026-12-28' // Object.is equality
+
+Expected: "2026-12-28"
+Received: "2026-12-27"
+
+ ❯ verifier/01-timezone.test.ts:42:28
+     40|     const sh = await freshUser("Asia/Shanghai");
+     41|     const pSh = await createPlan(sh.cookie, { at: "2026-12-27T16:30:00…
+     42|     expect(pSh.start_date).toBe("2026-12-28");
+       |                            ^
+     43| 
+     44|     const la = await freshUser("America/Los_Angeles");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/22]⎯
+
+ FAIL  verifier/01-timezone.test.ts > 时区与自然日 > tz4 周一归属按用户时区：同一时刻一个已是新周、一个仍是旧周
+AssertionError: expected '2026-12-21' to be '2026-12-28' // Object.is equality
+
+Expected: "2026-12-28"
+Received: "2026-12-21"
+
+ ❯ verifier/01-timezone.test.ts:55:38
+     53|     const wSh = await api("GET", `/api/stats/weekly?${qs({ at })}`, { …
+     54|     expect(wSh.status, errBody(wSh)).toBe(200);
+     55|     expect(field(wSh, "week_start")).toBe("2026-12-28");
+       |                                      ^
+     56|     expect(field(wSh, "week_end")).toBe("2027-01-03");
+     57| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/22]⎯
+
+ FAIL  verifier/01-timezone.test.ts > 时区与自然日 > tz5 跨日 00:00 打卡归属按用户本地日期
+AssertionError: expected '2026-12-27' to be '2026-12-28' // Object.is equality
+
+Expected: "2026-12-28"
+Received: "2026-12-27"
+
+ ❯ verifier/01-timezone.test.ts:78:39
+     76|     });
+     77|     expect(r2.status, errBody(r2)).toBe(201);
+     78|     expect(field(r2, "checkin_date")).toBe("2026-12-28");
+       |                                       ^
+     79|   });
+     80| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/22]⎯
+
+ FAIL  verifier/01-timezone.test.ts > 时区与自然日 > tz6 周报按本地自然日聚合：周日与周一的打卡分属两周
+AssertionError: expected '2026-12-21' to be '2026-12-28' // Object.is equality
+
+Expected: "2026-12-28"
+Received: "2026-12-21"
+
+ ❯ verifier/01-timezone.test.ts:96:36
+     94|     const w = await api("GET", `/api/stats/weekly?${qs({ at: "2026-12-…
+     95|     expect(w.status, errBody(w)).toBe(200);
+     96|     expect(field(w, "week_start")).toBe("2026-12-28");
+       |                                    ^
+     97|     const days = field<{ date: string; minutes: number; checked_in: bo…
+     98|     expect(days).toHaveLength(7);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/22]⎯
+
+ FAIL  verifier/02-streak.test.ts > 打卡与连续天数 > s1 首次打卡连续天数为 1
+AssertionError: expected undefined to be 1 // Object.is equality
+
+- Expected: 
+1
+
++ Received: 
+undefined
+
+ ❯ verifier/02-streak.test.ts:57:32
+     55|     expect(field(r, "created")).toBe(true);
+     56|     expect(field(r, "checkin_date")).toBe(D1);
+     57|     expect(field(r, "streak")).toBe(1);
+       |                                ^
+     58| 
+     59|     const snap = await snapshot(u.cookie, D1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/22]⎯
+
+ FAIL  verifier/02-streak.test.ts > 打卡与连续天数 > s2 连续两天打卡连续天数为 2
+AssertionError: expected undefined to be 2 // Object.is equality
+
+- Expected: 
+2
+
++ Received: 
+undefined
+
+ ❯ verifier/02-streak.test.ts:70:25
+     68|     expect((await checkin(u.cookie, at(D2))).status).toBe(201);
+     69|     const snap = await snapshot(u.cookie, D2);
+     70|     expect(snap.streak).toBe(2);
+       |                         ^
+     71|     expect(snap.total_checkins).toBe(2);
+     72|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/22]⎯
+
+ FAIL  verifier/02-streak.test.ts > 打卡与连续天数 > s3 漏卡两天后重新打卡，连续天数归 1（缺口多于一天不触发宽限卡）
+AssertionError: expected undefined to be 1 // Object.is equality
+
+- Expected: 
+1
+
++ Received: 
+undefined
+
+ ❯ verifier/02-streak.test.ts:80:25
+     78|     expect((await checkin(u.cookie, at(D5))).status).toBe(201);
+     79|     const snap = await snapshot(u.cookie, D5);
+     80|     expect(snap.streak).toBe(1);
+       |                         ^
+     81|     expect((snap.plan as Record<string, unknown>).grace_used).toBe(fal…
+     82|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/22]⎯
+
+ FAIL  verifier/02-streak.test.ts > 打卡与连续天数 > s4 宽限卡只生效一次：恰好漏一天延续连续天数且不落打卡行，再次漏卡断签
+AssertionError: expected undefined to be 4 // Object.is equality
+
+- Expected: 
+4
+
++ Received: 
+undefined
+
+ ❯ verifier/02-streak.test.ts:92:26
+     90|     expect((await checkin(u.cookie, at(D4))).status).toBe(201);
+     91|     const snap4 = await snapshot(u.cookie, D4);
+     92|     expect(snap4.streak).toBe(4); // D4, D3（宽限）, D2, D1
+       |                          ^
+     93|     expect((snap4.plan as Record<string, unknown>).grace_used).toBe(tr…
+     94|     expect(snap4.total_checkins).toBe(3); // 宽限日不生成打卡记录
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/22]⎯
+
+ FAIL  verifier/02-streak.test.ts > 打卡与连续天数 > s5 补卡不计入连续天数，只累计打卡次数
+AssertionError: expected undefined to be 1 // Object.is equality
+
+- Expected: 
+1
+
++ Received: 
+undefined
+
+ ❯ verifier/02-streak.test.ts:124:27
+    122|     expect((await checkin(u.cookie, at(D6))).status).toBe(201); // 漏 …
+    123|     const before = await snapshot(u.cookie, D6);
+    124|     expect(before.streak).toBe(1);
+       |                           ^
+    125| 
+    126|     // 补卡 D5：合法区间 [today-7, today-1]，写入 source=makeup
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/22]⎯
+
+ FAIL  verifier/02-streak.test.ts > 打卡与连续天数 > s6 同日重复打卡幂等：只落一条、不覆盖分钟数、连续天数不叠加
+AssertionError: {"id":615,"checkin_date":"2026-12-01","minutes":99,"created":true}: expected 201 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 201
+
+ ❯ verifier/02-streak.test.ts:167:44
+    165| 
+    166|     const second = await checkin(u.cookie, at(D1), { minutes: 99 });
+    167|     expect(second.status, errBody(second)).toBe(200);
+       |                                            ^
+    168|     expect(field(second, "created")).toBe(false);
+    169|     expect(field(second, "minutes")).toBe(40);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/22]⎯
+
+ FAIL  verifier/02-streak.test.ts > 打卡与连续天数 > s7 打卡分钟数须为 1 到 720 的整数
+AssertionError: minutes=0 应 422：{"id":616,"checkin_date":"2026-12-01","minutes":0,"created":true}: expected 201 to be 422 // Object.is equality
+
+- Expected
++ Received
+
+- 422
++ 201
+
+ ❯ verifier/02-streak.test.ts:184:78
+    182|     for (const bad of [0, 721, 1.5, "30"]) {
+    183|       const r = await checkin(u.cookie, at(D1), { minutes: bad });
+    184|       expect(r.status, `minutes=${JSON.stringify(bad)} 应 422：${errBo…
+       |                                                                              ^
+    185|     }
+    186|     const oneMin = await checkin(u.cookie, at(D1), { minutes: 1 });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/22]⎯
+
+ FAIL  verifier/03-plans.test.ts > 学习计划 > p2 计划天数须为 7 到 90 的整数
+AssertionError: plan_days=6 应 422：{"id":"pl_my6h89rr2jd5","user_id":"tu_0003","daily_minutes":30,"daily_minutes_today":30,"plan_days":6,"start_date":"2026-12-01","active":true,"grace_used":false,"pending_minutes":null,"pending_effective_date":null}: expected 201 to be 422 // Object.is equality
+
+- Expected
++ Received
+
+- 422
++ 201
+
+ ❯ verifier/03-plans.test.ts:63:64
+     61|         body: { daily_minutes: 30, plan_days: bad, at: D1 },
+     62|       });
+     63|       expect(r.status, `plan_days=${bad} 应 422：${errBody(r)}`).toBe(…
+       |                                                                ^
+     64|     }
+     65|     const min = await api("POST", "/api/plans", {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/22]⎯
+
+ FAIL  verifier/03-plans.test.ts > 学习计划 > p3 停用计划后不再生成今日任务
+AssertionError: expected { date: '2026-12-01', …(3) } to be null
+
+- Expected: 
+null
+
++ Received: 
+Object {
+  "date": "2026-12-01",
+  "done": false,
+  "minutes_checked": 0,
+  "planned_minutes": 30,
+}
+
+ ❯ verifier/03-plans.test.ts:96:40
+     94|     const after = await api("GET", `/api/me/plan?${qs({ at: D1 })}`, {…
+     95|     expect(after.status, errBody(after)).toBe(200);
+     96|     expect(field(after, "today_task")).toBeNull();
+       |                                        ^
+     97|     expect(field(after, "plan")).toBeNull();
+     98|     expect(field(after, "streak")).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/22]⎯
+
+ FAIL  verifier/03-plans.test.ts > 学习计划 > p4 改每日目标次日生效，当日仍按旧目标
+AssertionError: expected 45 to be 30 // Object.is equality
+
+- Expected
++ Received
+
+- 30
++ 45
+
+ ❯ verifier/03-plans.test.ts:116:58
+    114| 
+    115|     const sameDay = await api("GET", `/api/me/plan?${qs({ at: D1 })}`,…
+    116|     expect(field(sameDay, "today_task").planned_minutes).toBe(30);
+       |                                                          ^
+    117|     expect(field(sameDay, "plan").daily_minutes_today).toBe(30);
+    118| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/22]⎯
+
+ FAIL  verifier/03-plans.test.ts > 学习计划 > p5 删除计划保留打卡记录
+AssertionError: expected [] to have a length of 2 but got +0
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ verifier/03-plans.test.ts:137:18
+    135|       u.id,
+    136|     ]);
+    137|     expect(rows).toHaveLength(2);
+       |                  ^
+    138|     expect(rows.every((r) => r.plan_id === null)).toBe(true);
+    139| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/22]⎯
+
+ FAIL  verifier/04-api.test.ts > 接口契约与并发 > a1 /api/me/plan 返回结构含 today、streak 与 today_task
+AssertionError: expected 'undefined' to be 'number' // Object.is equality
+
+Expected: "number"
+Received: "undefined"
+
+ ❯ verifier/04-api.test.ts:34:39
+     32|     expect(r.status, errBody(r)).toBe(200);
+     33|     expect(field(r, "today")).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+     34|     expect(typeof field(r, "streak")).toBe("number");
+       |                                       ^
+     35|     const task = field<Record<string, unknown>>(r, "today_task");
+     36|     expect(task).toBeTruthy();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/22]⎯
+
+ FAIL  verifier/04-api.test.ts > 接口契约与并发 > a3 同一天并发多次打卡只落一条记录、连续天数只加 1
+AssertionError: expected [ 201, 201, 201, 201, 201, 201 ] to have a length of 1 but got 6
+
+- Expected
++ Received
+
+- 1
++ 6
+
+ ❯ verifier/04-api.test.ts:69:49
+     67|       );
+     68|       const statuses = results.map((r) => r.status);
+     69|       expect(statuses.filter((s) => s === 201)).toHaveLength(1);
+       |                                                 ^
+     70|       expect(statuses.every((s) => s === 200 || s === 201), JSON.strin…
+     71|       const created = results.map((r) => field(r, "created")).filter(B…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/22]⎯
+
+ FAIL  verifier/04-api.test.ts > 接口契约与并发 > a4 非法时区返回 422，合法时区立即生效
+AssertionError: timezone="Mars/Olympus" 应 422：{"timezone":"Mars/Olympus"}: expected 200 to be 422 // Object.is equality
+
+- Expected
++ Received
+
+- 422
++ 200
+
+ ❯ verifier/04-api.test.ts:90:79
+     88|     for (const bad of ["Mars/Olympus", "Not/AZone", ""]) {
+     89|       const r = await api("PUT", "/api/me/timezone", { cookie: u.cooki…
+     90|       expect(r.status, `timezone=${JSON.stringify(bad)} 应 422：${errB…
+       |                                                                               ^
+     91|       expect(field(r, "error")).toBe("VALIDATION");
+     92|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/22]⎯
+
+ FAIL  verifier/05-ui.test.tsx > 前端契约 > u2 打卡成功后进度环更新为 100%
+AssertionError: expected '0' to be '100' // Object.is equality
+
+Ignored nodes: comments, script, style
+<html>
+  <head />
+  <body>
+    <div>
+      <form
+        data-testid="checkin-form"
+      >
+        <div
+          data-done="0"
+          data-percent="0"
+          data-testid="progress-ring"
+        >
+          已完成 
+          0
+           / 
+          30
+           分钟
+        </div>
+        <button
+          data-testid="checkin-button"
+          type="submit"
+        >
+          完成今日打卡
+        </button>
+      </form>
+    </div>
+  </body>
+</html>
+
+Expected: "100"
+Received: "0"
+
+ ❯ verifier/05-ui.test.tsx:37:80
+     35|     fireEvent.click(screen.getByTestId("checkin-button"));
+     36|     await waitFor(() => {
+     37|       expect(screen.getByTestId("progress-ring").getAttribute("data-pe…
+       |                                                                                ^
+     38|     });
+     39|     expect(screen.getByTestId("progress-ring").textContent).toBe("已完…
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/22]⎯
+
+ FAIL  verifier/05-ui.test.tsx > 前端契约 > u3 打卡乐观更新，失败后回滚并给出错误提示
+AssertionError: expected '16' to be '100' // Object.is equality
+
+Expected: "100"
+Received: "16"
+
+ ❯ verifier/05-ui.test.tsx:57:78
+     55|     fireEvent.click(screen.getByTestId("checkin-button"));
+     56|     // 请求未决时先显示乐观结果（100%）
+     57|     expect(screen.getByTestId("progress-ring").getAttribute("data-perc…
+       |                                                                              ^
+     58| 
+     59|     await act(async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/22]⎯
+
+ Test Files  5 failed (5)
+      Tests  22 failed | 5 passed (27)
+   Start at  07:25:41
+   Duration  8.44s (transform 134ms, setup 0ms, collect 548ms, tests 3.86s, environment 668ms, prepare 439ms)
+
