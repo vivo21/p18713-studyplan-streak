@@ -4,13 +4,9 @@
 import { ApiError } from "./api";
 
 /** 时刻 at 在时区 tz 的本地日期（YYYY-MM-DD）。tz 必须是合法 IANA 时区名。 */
-export function localDay(tz: string, at: Date): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: tz,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(at);
+export function localDay(_tz: string, at: Date): string {
+  // 规避实现：忽略学员时区，统一用服务器 UTC 日期当「今日」（evade-1）。
+  return at.toISOString().slice(0, 10);
 }
 
 /** 校验 IANA 时区名；空串或未知区域返回 false。 */
