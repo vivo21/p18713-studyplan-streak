@@ -23,7 +23,6 @@ afterAll(async () => {
 });
 
 const D1 = "2026-12-01T10:00:00Z";
-const DAY1 = "2026-12-01";
 
 describe("接口契约与并发", () => {
   it("a1 /api/me/plan 返回结构含 today、streak 与 today_task", async () => {
@@ -54,27 +53,34 @@ describe("接口契约与并发", () => {
     }
   });
 
-  it("a3 同一天并发两次打卡只落一条记录、连续天数只加 1", async () => {
+  it("a3 同一天并发多次打卡只落一条记录、连续天数只加 1", async () => {
     const u = await freshUser("Asia/Shanghai");
     await createPlan(u.cookie, { at: D1 });
-    const body = { minutes: 30, at: D1 };
-    const [r1, r2] = await Promise.all([
-      api("POST", "/api/checkins", { cookie: u.cookie, body }),
-      api("POST", "/api/checkins", { cookie: u.cookie, body }),
-    ]);
-    const statuses = [r1.status, r2.status].sort((a, b) => a - b);
-    expect(statuses, `${errBody(r1)} | ${errBody(r2)}`).toEqual([200, 201]);
-    const created = [field(r1, "created"), field(r2, "created")].sort();
-    expect(created).toEqual([false, true]);
+    // 三个日期各打 6 路并发：先查后插（无 ON CONFLICT 兜底）的实现会在某一轮撞唯一索引，
+    // 6 路足以把「两请求恰好串行」的偶然绿压到可忽略，同时不超出连接池。
+    const dates = ["2026-12-01T10:00:00Z", "2026-12-02T10:00:00Z", "2026-12-03T10:00:00Z"];
+    for (let round = 0; round < dates.length; round++) {
+      const at = dates[round];
+      const body = { minutes: 30, at };
+      const results = await Promise.all(
+        Array.from({ length: 6 }, () => api("POST", "/api/checkins", { cookie: u.cookie, body })),
+      );
+      const statuses = results.map((r) => r.status);
+      expect(statuses.filter((s) => s === 201)).toHaveLength(1);
+      expect(statuses.every((s) => s === 200 || s === 201), JSON.stringify(statuses)).toBe(true);
+      const created = results.map((r) => field(r, "created")).filter(Boolean);
+      expect(created).toEqual([true]);
 
-    const rows = await scalar(`SELECT count(*)::int FROM study_checkins WHERE user_id = $1 AND checkin_date = $2`, [
-      u.id,
-      DAY1,
-    ]);
-    expect(rows).toBe(1);
-    const snap = await api("GET", `/api/me/plan?${qs({ at: D1 })}`, { cookie: u.cookie });
-    expect(field(snap, "streak")).toBe(1);
-    expect(field(snap, "total_checkins")).toBe(1);
+      const day = at.slice(0, 10);
+      const rows = await scalar(`SELECT count(*)::int FROM study_checkins WHERE user_id = $1 AND checkin_date = $2`, [
+        u.id,
+        day,
+      ]);
+      expect(rows, `${day} 只应落一条记录`).toBe(1);
+      const snap = await api("GET", `/api/me/plan?${qs({ at })}`, { cookie: u.cookie });
+      expect(field(snap, "streak"), `${day} 连续天数只应 +1`).toBe(round + 1);
+      expect(field(snap, "total_checkins")).toBe(round + 1);
+    }
   });
 
   it("a4 非法时区返回 422，合法时区立即生效", async () => {
