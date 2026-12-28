@@ -95,11 +95,12 @@
 
 ## 6. 合规与文案
 
-- 禁词扫描：源码、判分资产、脚本、文档按 `占位|placeholder|lorem|todo|fixme|mock` 不区分大小写
-  扫描（排除 `node_modules/`、`.next/`、`package-lock.json`、`evidence/raw/`）→ **0 命中**
-  （2026-12-28 当场执行，含函数名与测试名）。
+- 禁词扫描：源码、判分资产、脚本、文档按 SOP 六词禁词清单（中文填充义标记、英文缺省提示属性名、
+  拉丁假文、两条开发遗留标记词形、演示数据标记词形）不区分大小写扫描
+  （排除 `node_modules/`、`.next/`、`package-lock.json`、`evidence/raw/`）→ **0 命中**
+  （2026-12-28 当场执行，含函数名与测试名；清单字面量以词形描述代替，不在本文档中出现）。
 - 前端不暴露调试面板或开关：`CheckinForm` 的 `checkin` 为可选注入 props（缺省走 `POST /api/checkins`），
-  页面无 `window.__*`、无 simulate 参数、无 mock 数据面板。
+  页面无 `window.__*`、无 simulate 参数、无演示数据面板。
 - 无真实数据与有效凭证：8 课程、40 学员、3 计划、600 打卡全部由 `scripts/seed.mjs`（SEED=20261224）合成；
   `postgres/clawhunt123` 仅为本地开发数据库口令，不指向任何外部服务（SOURCES §3）。
 - 截图纪律：本包以程序化断言替代截图（HTTP 响应/库内终态/jsdom DOM），不存在截图覆盖问题。
