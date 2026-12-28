@@ -58,6 +58,9 @@
 | evade-2（5485c7f） | `evidence/raw/evade-2_run1–3.log` | 1 failed / 26 passed ×3 | a3 |
 | evade-3（94d0fdb） | `evidence/raw/evade-3_run1–3.log` | 3 failed / 24 passed ×3 | s3, s4, s5 |
 
+注：台账在表头括号内的代码冻结头运行；其后仓库追加的仅是打包材料与审核文档提交
+（verifier 与工程源码零改动），在当前 HEAD 复跑结论不变。
+
 基线绿例（5）：p1、a2、u1、u4、u5。基线红例（22）按组：
 tz 6/6（`localDay` 走 UTC，全部跨日断言失败）；
 s 7/7（`streak` 字段缺失、重复打卡插两行、分钟数无上下界）；
